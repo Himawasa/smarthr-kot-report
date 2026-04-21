@@ -185,9 +185,76 @@
       section { padding: 32px 0; }
       .reveal { opacity: 1; transform: none; }
     }
+
+    /* ===== パスワード保護オーバーレイ ===== */
+    .pw-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A5F 45%, #2563EB 85%, #60A5FA 100%);
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.6s ease;
+    }
+    .pw-overlay.hide { opacity: 0; pointer-events: none; }
+    .pw-overlay-pattern {
+      position: absolute; inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .pw-box {
+      position: relative; z-index: 2;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 48px 40px;
+      text-align: center;
+      width: 100%; max-width: 420px;
+      margin: 0 20px;
+      animation: fade-in 0.8s ease both;
+    }
+    .pw-icon { font-size: 48px; margin-bottom: 16px; }
+    .pw-title { font-size: 20px; font-weight: 900; color: #fff; margin-bottom: 6px; }
+    .pw-sub { font-size: 13px; color: rgba(255,255,255,0.6); margin-bottom: 28px; }
+    .pw-input {
+      width: 100%; padding: 14px 18px;
+      border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08); color: #fff;
+      font-size: 16px; font-family: 'Inter', sans-serif;
+      outline: none; letter-spacing: 0.1em;
+      transition: border-color 0.2s;
+      margin-bottom: 12px;
+    }
+    .pw-input::placeholder { color: rgba(255,255,255,0.35); }
+    .pw-input:focus { border-color: rgba(255,255,255,0.5); }
+    .pw-input.error { border-color: #F87171; animation: shake 0.4s ease; }
+    @keyframes shake {
+      0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 60%{transform:translateX(8px)}
+    }
+    .pw-btn {
+      width: 100%; padding: 14px;
+      background: rgba(255,255,255,0.9); color: #1D4ED8;
+      border: none; border-radius: 10px;
+      font-size: 15px; font-weight: 900; font-family: 'Noto Sans JP', sans-serif;
+      cursor: pointer; transition: background 0.2s, transform 0.1s;
+    }
+    .pw-btn:hover { background: #fff; transform: translateY(-1px); }
+    .pw-btn:active { transform: translateY(0); }
+    .pw-error { color: #FCA5A5; font-size: 12px; margin-top: 10px; min-height: 16px; }
   </style>
 </head>
 <body>
+
+<!-- ===== パスワード保護オーバーレイ ===== -->
+<div class="pw-overlay" id="pwOverlay">
+  <div class="pw-overlay-pattern"></div>
+  <div class="pw-box">
+    <div class="pw-icon">🔒</div>
+    <div class="pw-title">調査報告書</div>
+    <div class="pw-sub">SmartHR × KOT 連携 / 入社手続き自動化<br>この資料は権限を持つ方のみご覧いただけます</div>
+    <input class="pw-input" id="pwInput" type="password" placeholder="パスワードを入力" autocomplete="off" />
+    <button class="pw-btn" id="pwBtn">確認して開く →</button>
+    <div class="pw-error" id="pwError"></div>
+  </div>
+</div>
 
 <!-- ナビ -->
 <nav class="nav">
@@ -655,6 +722,28 @@
     entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
   }, { threshold: 0.12 });
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ===== パスワード保護 =====
+  const CORRECT_PW = 'itworld2026';
+  const overlay = document.getElementById('pwOverlay');
+  const input   = document.getElementById('pwInput');
+  const btn     = document.getElementById('pwBtn');
+  const errMsg  = document.getElementById('pwError');
+
+  function tryUnlock() {
+    if (input.value === CORRECT_PW) {
+      overlay.classList.add('hide');
+      setTimeout(() => overlay.remove(), 700);
+    } else {
+      input.classList.add('error');
+      errMsg.textContent = 'パスワードが正しくありません';
+      setTimeout(() => input.classList.remove('error'), 500);
+      input.value = '';
+    }
+  }
+
+  btn.addEventListener('click', tryUnlock);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
 </script>
 
 </body>
