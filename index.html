@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>調査報告書 | SmartHR×KOT連携 / 入社手続き自動化</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🔍</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --yoom: #2563EB;
+      --yoom-dk: #1D4ED8;
+      --yoom-lt: #EFF6FF;
+      --yoom-mid: #DBEAFE;
+      --accent: #0EA5E9;
+      --green: #10B981;
+      --green-lt: #ECFDF5;
+      --yellow: #F59E0B;
+      --yellow-lt: #FFFBEB;
+      --red: #EF4444;
+      --red-lt: #FEF2F2;
+      --orange: #F97316;
+      --blue: #3B82F6;
+      --black: #1A1A1A;
+      --gray: #6B7280;
+      --gray-lt: #F9FAFB;
+      --white: #FFFFFF;
+      --radius: 14px;
+      --shadow: 0 4px 24px rgba(37,99,235,0.08);
+      --shadow-md: 0 8px 40px rgba(37,99,235,0.14);
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Noto Sans JP', sans-serif; color: var(--black); background: var(--white); line-height: 1.8; overflow-x: hidden; }
+    a { text-decoration: none; color: inherit; }
+    .container { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 72px 0; }
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+    @keyframes fade-in { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+    @keyframes pulse-ring { 0%{transform:scale(1);opacity:0.6} 100%{transform:scale(1.5);opacity:0} }
+
+    /* ナビ */
+    .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(255,255,255,0.93); backdrop-filter: blur(14px); border-bottom: 3px solid var(--yoom); padding: 0 24px; }
+    .nav-inner { max-width: 980px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 60px; }
+    .nav-logo { font-family: 'Inter', sans-serif; font-size: 17px; font-weight: 900; color: var(--yoom); display: flex; align-items: center; gap: 8px; }
+    .nav-links { display: flex; gap: 28px; list-style: none; align-items: center; }
+    .nav-links a { color: var(--gray); font-size: 13px; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--yoom); }
+
+    /* ヒーロー */
+    .hero { min-height: 88vh; background: linear-gradient(135deg, #0F172A 0%, #1E3A5F 40%, #2563EB 75%, #60A5FA 100%); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; padding-top: 60px; text-align: center; }
+    .hero-pattern { position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 32px 32px; }
+    .hero-glow { position: absolute; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(96,165,250,0.15) 0%, transparent 70%); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+    .hero-content { position: relative; z-index: 2; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.13); border: 1px solid rgba(255,255,255,0.28); color: #fff; border-radius: 24px; padding: 7px 20px; font-size: 13px; font-weight: 700; margin-bottom: 24px; animation: fade-in 0.9s ease 0.1s both; letter-spacing: 0.05em; }
+    .hero-title { font-size: clamp(22px, 4vw, 42px); font-weight: 900; color: #fff; line-height: 1.35; margin-bottom: 18px; animation: fade-in 0.9s ease 0.25s both; }
+    .hero-title em { color: #BAE6FD; font-style: normal; }
+    .hero-sub { font-size: clamp(13px, 1.7vw, 16px); color: rgba(255,255,255,0.82); max-width: 620px; margin: 0 auto 32px; animation: fade-in 0.9s ease 0.4s both; }
+    .hero-meta { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; animation: fade-in 0.9s ease 0.55s both; }
+    .hero-meta-item { background: rgba(255,255,255,0.11); border: 1px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 10px 20px; color: rgba(255,255,255,0.88); font-size: 13px; }
+    .hero-meta-item strong { display: block; font-size: 11px; color: rgba(255,255,255,0.55); font-weight: 500; margin-bottom: 2px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .hero-scroll { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,0.35); font-size: 10px; letter-spacing: 0.25em; text-align: center; }
+    .scroll-line { width: 1px; height: 36px; background: rgba(255,255,255,0.2); margin: 6px auto 0; animation: scroll-anim 2s ease infinite; }
+    @keyframes scroll-anim { 0%{transform:scaleY(0);transform-origin:top} 50%{transform:scaleY(1);transform-origin:top} 51%{transform-origin:bottom} 100%{transform:scaleY(0);transform-origin:bottom} }
+
+    /* セクション共通 */
+    .section-label { display: block; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.28em; color: var(--yoom); margin-bottom: 8px; text-transform: uppercase; }
+    .section-title { font-size: clamp(22px, 3.2vw, 32px); font-weight: 900; margin-bottom: 12px; }
+    .section-desc { color: var(--gray); font-size: 14px; }
+    .section-header { text-align: center; margin-bottom: 44px; }
+
+    /* 案件バナー */
+    .case-banner { display: inline-flex; align-items: center; gap: 10px; padding: 6px 18px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 28px; letter-spacing: 0.06em; }
+    .case-banner.case1 { background: var(--yoom-mid); color: var(--yoom-dk); }
+    .case-banner.case2 { background: #ECFEFF; color: #0E7490; }
+
+    /* 対応可否バッジ */
+    .status-ok { display: inline-flex; align-items: center; gap: 6px; background: var(--green-lt); color: var(--green); border: 1.5px solid #6EE7B7; border-radius: 8px; padding: 6px 16px; font-size: 14px; font-weight: 900; margin-bottom: 32px; }
+    .status-check { display: inline-flex; align-items: center; gap: 6px; background: var(--yellow-lt); color: #92400E; border: 1.5px solid #FCD34D; border-radius: 8px; padding: 6px 16px; font-size: 14px; font-weight: 900; margin-bottom: 32px; }
+
+    /* カードセクション背景 */
+    .bg-gray { background: var(--gray-lt); }
+    .bg-white { background: var(--white); }
+    .bg-yoom { background: var(--yoom-lt); }
+
+    /* 比較テーブル */
+    .tbl-wrap { overflow-x: auto; border-radius: var(--radius); box-shadow: var(--shadow); }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+    .data-table thead th { background: var(--yoom); color: #fff; padding: 13px 18px; text-align: left; font-weight: 700; font-size: 13px; }
+    .data-table thead th:first-child { border-radius: var(--radius) 0 0 0; }
+    .data-table thead th:last-child { border-radius: 0 var(--radius) 0 0; }
+    .data-table tbody td { padding: 13px 18px; border-bottom: 1px solid #F3F0FF; background: #fff; vertical-align: top; font-size: 13px; }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:hover td { background: var(--yoom-lt); }
+    .data-table .badge-ok  { display:inline-block; background: var(--green-lt); color: var(--green); border-radius:6px; padding: 2px 10px; font-size:12px; font-weight:700; }
+    .data-table .badge-ng  { display:inline-block; background: var(--red-lt); color: var(--red); border-radius:6px; padding: 2px 10px; font-size:12px; font-weight:700; }
+    .data-table .badge-chk { display:inline-block; background: var(--yellow-lt); color: #92400E; border-radius:6px; padding: 2px 10px; font-size:12px; font-weight:700; }
+    .data-table .badge-new { display:inline-block; background: #EFF6FF; color: var(--blue); border-radius:6px; padding: 2px 10px; font-size:12px; font-weight:700; }
+    .star { color: var(--yoom); }
+
+    /* フロー図 */
+    .flow-box { display: flex; flex-direction: column; gap: 0; max-width: 540px; margin: 0 auto; }
+    .flow-step { display: flex; align-items: stretch; gap: 0; }
+    .flow-node { background: #fff; border: 2px solid #DDD6FE; border-radius: var(--radius); padding: 18px 22px; flex: 1; box-shadow: var(--shadow); position: relative; }
+    .flow-node-title { font-weight: 900; font-size: 15px; margin-bottom: 4px; color: var(--yoom-dk); }
+    .flow-node-sub { font-size: 12px; color: var(--gray); }
+    .flow-arrow { display: flex; align-items: center; justify-content: center; padding: 6px 0; }
+    .flow-arrow svg { color: var(--yoom); }
+    .flow-auto-tag { position: absolute; top: -10px; right: 14px; background: var(--yoom); color: #fff; font-size: 10px; font-weight: 700; border-radius: 10px; padding: 2px 10px; letter-spacing: 0.05em; }
+
+    /* 工数テーブル */
+    .cost-table-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .cost-card { background: #fff; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    .cost-card-head { padding: 14px 20px; font-weight: 900; font-size: 14px; color: #fff; }
+    .cost-card-head.h1 { background: linear-gradient(90deg, #1D4ED8, #2563EB); }
+    .cost-card-head.h2 { background: linear-gradient(90deg, #0369A1, #0EA5E9); }
+    .cost-card table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .cost-card td { padding: 10px 16px; border-bottom: 1px solid #F3F0FF; }
+    .cost-card tr:last-child td { border-bottom: none; font-weight: 900; background: var(--yoom-lt); }
+    .cost-card td:last-child { text-align: right; font-weight: 700; color: var(--yoom); font-family: 'Inter', sans-serif; }
+    .cost-card tr:last-child td:last-child { color: var(--yoom-dk); font-size: 15px; }
+
+    /* 懸念カード */
+    .concern-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .concern-card { border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); background: #fff; border-left: 5px solid; }
+    .concern-card.high  { border-color: var(--red); }
+    .concern-card.mid   { border-color: var(--yellow); }
+    .concern-card.low   { border-color: var(--green); }
+    .concern-level { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 8px; }
+    .concern-level.high  { color: var(--red); }
+    .concern-level.mid   { color: var(--yellow); }
+    .concern-level.low   { color: var(--green); }
+    .concern-title { font-weight: 900; font-size: 15px; margin-bottom: 8px; }
+    .concern-text  { font-size: 13px; color: var(--gray); }
+
+    /* 確認チェックリスト */
+    .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .check-card { background: #fff; border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+    .check-card-title { font-weight: 900; font-size: 15px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--yoom-mid); display: flex; align-items: center; gap: 8px; }
+    .check-list { list-style: none; }
+    .check-list li { padding: 9px 0; font-size: 13px; display: flex; align-items: flex-start; gap: 10px; border-bottom: 1px dashed #EDE9FE; }
+    .check-list li:last-child { border-bottom: none; }
+    .check-list .ck { width: 18px; height: 18px; min-width: 18px; border: 2px solid #C4B5FD; border-radius: 4px; margin-top: 2px; }
+    .check-list .warn { color: var(--red); font-size: 11px; font-weight: 700; display: block; margin-top: 2px; }
+
+    /* まとめ */
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .summary-card { border-radius: var(--radius); padding: 24px; text-align: center; box-shadow: var(--shadow); background: #fff; }
+    .summary-icon { font-size: 36px; margin-bottom: 10px; }
+    .summary-label { font-size: 12px; color: var(--gray); font-weight: 500; margin-bottom: 6px; }
+    .summary-val { font-family: 'Inter', sans-serif; font-size: 26px; font-weight: 900; color: var(--yoom-dk); }
+    .summary-unit { font-size: 13px; font-weight: 500; color: var(--gray); }
+
+    .note-box { margin-top: 28px; background: var(--yoom-lt); border-radius: var(--radius); padding: 20px 24px; font-size: 13px; border-left: 4px solid var(--yoom); }
+    .note-box strong { color: var(--yoom-dk); }
+
+    /* CTA */
+    .cta { background: linear-gradient(135deg, #0F172A 0%, #1E3A5F 45%, #2563EB 80%, #60A5FA 100%); text-align: center; padding: 80px 0; }
+    .cta-title { font-size: clamp(20px, 3.5vw, 32px); font-weight: 900; color: #fff; margin-bottom: 14px; }
+    .cta-sub { color: rgba(255,255,255,0.75); font-size: 14px; margin-bottom: 36px; }
+    .cta-items { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+    .cta-item { background: rgba(255,255,255,0.1); border: 1.5px solid rgba(255,255,255,0.25); border-radius: var(--radius); padding: 16px 28px; color: #fff; font-size: 14px; font-weight: 700; }
+    .cta-item span { display: block; font-size: 11px; font-weight: 400; color: rgba(255,255,255,0.6); margin-bottom: 4px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+    /* フッター */
+    .footer { background: #0F172A; color: rgba(255,255,255,0.5); padding: 40px 24px; text-align: center; font-size: 13px; }
+    .footer-title { font-weight: 900; color: #fff; font-size: 15px; margin-bottom: 6px; }
+    .footer-copy { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 14px; margin-top: 14px; font-size: 12px; }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .cost-table-wrap { grid-template-columns: 1fr; }
+      .check-grid { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .nav, .hero-scroll { display: none; }
+      .hero { min-height: auto; padding: 40px 0; }
+      section { padding: 32px 0; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ナビ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">🔍 調査報告書</div>
+    <ul class="nav-links">
+      <li><a href="#case1">案件①</a></li>
+      <li><a href="#case2">案件②</a></li>
+      <li><a href="#concerns">懸念事項</a></li>
+      <li><a href="#checklist">確認リスト</a></li>
+      <li><a href="#summary">まとめ</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ヒーロー -->
+<section class="hero">
+  <div class="hero-pattern"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content container">
+    <div class="hero-badge">📄 初期調査報告書</div>
+    <h1 class="hero-title">
+      <em>SmartHR × KING OF TIME</em> 連携<br>
+      入社手続き自動化　調査報告
+    </h1>
+    <p class="hero-sub">
+      2案件の対応可否・推奨方法・工数見積・確認事項をまとめました。<br>
+      初期構想段階のため、詳細確認後に多少のブレが生じる場合があります。
+    </p>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><strong>作成日</strong>2026年4月21日</div>
+      <div class="hero-meta-item"><strong>担当</strong>岩城 弘（HiMaWaSa Sync）</div>
+    </div>
+  </div>
+  <div class="hero-scroll">SCROLL<div class="scroll-line"></div></div>
+</section>
+
+<!-- ======================================
+     案件①
+====================================== -->
+<section class="bg-white" id="case1">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="case-banner case1">📌 案件①　3,000人規模　回答期限：1週間</div>
+      <span class="section-label">case 01</span>
+      <h2 class="section-title">SmartHR × KING OF TIME 連携</h2>
+      <p class="section-desc">SmartHRに従業員を登録したら、KING OF TIMEにも自動で情報が入る仕組みを作ります</p>
+    </div>
+
+    <div class="reveal" style="text-align:center; margin-bottom:40px;">
+      <div class="status-ok">✅ 対応可能</div>
+    </div>
+
+    <!-- アカウント連携 -->
+    <div class="reveal" style="margin-bottom:48px;">
+      <h3 style="font-size:17px; font-weight:900; margin-bottom:16px; padding-left:14px; border-left:4px solid var(--yoom);">
+        ① アカウント連携（新規登録・更新）
+      </h3>
+      <div class="tbl-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>方法</th><th>可否</th><th>説明</th><th>特徴</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>SmartHR Plus</strong><br><small style="color:var(--gray)">公式連携機能</small></td>
+              <td><span class="badge-ok">✅ 可能</span></td>
+              <td>SmartHRの公式アプリストアにKING OF TIMEアプリがあり、そのままつなぐことができます</td>
+              <td>設定が最もシンプル。追加の月額サービス不要（要プラン確認）</td>
+            </tr>
+            <tr>
+              <td><strong>Yoom 経由</strong></td>
+              <td><span class="badge-ok">✅ 可能</span></td>
+              <td>「SmartHRに従業員登録 → KOTに自動追加」のテンプレートが公式に公開されています</td>
+              <td>細かくカスタマイズできる。Yoom月額費用が別途必要</td>
+            </tr>
+            <tr>
+              <td><strong>CSV 手動インポート</strong></td>
+              <td><span class="badge-ok">✅ 可能</span></td>
+              <td>Excelのような表でまとめてKOTに登録する方法（1回1,000件まで）</td>
+              <td>自動化なし・手作業。3,000人の場合は3回に分けて実施</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 単価登録 -->
+    <div class="reveal">
+      <h3 style="font-size:17px; font-weight:900; margin-bottom:16px; padding-left:14px; border-left:4px solid var(--yoom);">
+        ② KING OF TIME 従業員単価登録
+      </h3>
+      <div class="tbl-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>方法</th><th>可否</th><th>説明</th><th>備考</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>CSVファイル一括登録</strong></td>
+              <td><span class="badge-ok">✅ 可能</span></td>
+              <td>テンプレートをダウンロードして単価を記入し、まとめてインポートする方法</td>
+              <td>「人件費概算出力機能」が有効な場合のみ利用可。1回1,000件まで</td>
+            </tr>
+            <tr>
+              <td>
+                <strong>GAS による画面自動操作</strong>
+                <span style="display:inline-block; background:linear-gradient(90deg,#1D4ED8,#0EA5E9); color:#fff; font-size:10px; font-weight:700; border-radius:10px; padding:2px 8px; margin-left:6px; vertical-align:middle;">検証中 ⭐</span>
+              </td>
+              <td><span class="badge-new">🔧 検証中</span></td>
+              <td>KOT管理画面をプログラムで自動操作する方法。<br>ログイン〜画面移動まで動作確認済み。単価登録画面への応用を検証中</td>
+              <td>実現できれば「人件費機能」の有無に関わらず対応可能。KOT利用規約の確認が必要</td>
+            </tr>
+            <tr>
+              <td><strong>画面から1件ずつ登録</strong></td>
+              <td><span class="badge-chk">⚠️ 非推奨</span></td>
+              <td>管理画面から手作業で1人ずつ入力する方法</td>
+              <td>3,000人規模では現実的でない</td>
+            </tr>
+            <tr>
+              <td><strong>自動連携（API）</strong></td>
+              <td><span class="badge-ng">❌ 不可</span></td>
+              <td>システム間を直接つなぐ方法（API）では単価の登録に対応していない</td>
+              <td>KING OF TIME公式が非対応</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 工数見積 -->
+    <div class="reveal" style="margin-top:48px;">
+      <h3 style="font-size:17px; font-weight:900; margin-bottom:20px; padding-left:14px; border-left:4px solid var(--yoom);">工数見積</h3>
+      <p style="font-size:13px; color:var(--gray); margin-bottom:20px;">※ 1人日 ＝ 1人が1日（約8時間）かけて作業する量</p>
+      <div class="cost-table-wrap">
+        <div class="cost-card">
+          <div class="cost-card-head h1">🔷 SmartHR Plus プラン（シンプル）</div>
+          <table>
+            <tr><td>ヒアリング・現状確認</td><td>0.5人日</td></tr>
+            <tr><td>連携設定（システムをつなぐ作業）</td><td>1〜2人日</td></tr>
+            <tr><td>単価CSV作成・インポートサポート</td><td>0.5〜1人日</td></tr>
+            <tr><td>テスト・動作確認</td><td>1〜1.5人日</td></tr>
+            <tr><td>操作説明・引き渡し</td><td>0.5人日</td></tr>
+            <tr><td>合計</td><td>3.5〜5.5人日</td></tr>
+          </table>
+        </div>
+        <div class="cost-card">
+          <div class="cost-card-head h1">🔶 Yoom カスタマイズプラン</div>
+          <table>
+            <tr><td>ヒアリング・現状確認</td><td>0.5〜1人日</td></tr>
+            <tr><td>自動化フローの設計</td><td>1人日</td></tr>
+            <tr><td>Yoom 設定・構築</td><td>2〜3人日</td></tr>
+            <tr><td>単価CSV作成・インポートサポート</td><td>0.5〜1人日</td></tr>
+            <tr><td>テスト・動作確認</td><td>1〜2人日</td></tr>
+            <tr><td>操作説明・引き渡し</td><td>0.5人日</td></tr>
+            <tr><td>合計</td><td>5.5〜9人日</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================
+     案件②
+====================================== -->
+<section class="bg-gray" id="case2">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="case-banner case2">📌 案件②　期限：約1ヶ月</div>
+      <span class="section-label">case 02</span>
+      <h2 class="section-title">入社手続き自動化（Yoomフォーム → 給与奉行クラウド）</h2>
+      <p class="section-desc">入社フォームに情報を入力するだけで、給与奉行クラウドへ自動登録＋雇用契約書も自動送付します</p>
+    </div>
+
+    <div class="reveal" style="text-align:center; margin-bottom:40px;">
+      <div class="status-check">⚠️ 対応可能（確認事項あり）</div>
+    </div>
+
+    <!-- フロー図 -->
+    <div class="reveal" style="margin-bottom:48px;">
+      <h3 style="font-size:17px; font-weight:900; margin-bottom:24px; text-align:center;">完成イメージ（自動化フロー）</h3>
+      <div class="flow-box">
+        <div class="flow-step">
+          <div class="flow-node" style="border-color:#DDD6FE; border-left: 4px solid var(--yoom);">
+            <div class="flow-node-title">① Yoomフォームに入社情報を入力する</div>
+            <div class="flow-node-sub">氏名・生年月日・雇用形態・給与情報などを記入</div>
+          </div>
+        </div>
+        <div class="flow-arrow">
+          <svg width="24" height="32" viewBox="0 0 24 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2 L12 22 M12 22 L6 16 M12 22 L18 16" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span style="font-size:11px; color:var(--yoom); font-weight:700; margin-left:8px;">自動</span>
+        </div>
+        <div class="flow-step">
+          <div class="flow-node" style="border-color: #A7F3D0; border-left: 4px solid var(--green);">
+            <div class="flow-auto-tag">自動</div>
+            <div class="flow-node-title">② 給与奉行クラウドに従業員情報が登録される</div>
+            <div class="flow-node-sub">手入力なし・2重登録なし。Yoomが自動で転記</div>
+          </div>
+        </div>
+        <div class="flow-arrow">
+          <svg width="24" height="32" viewBox="0 0 24 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2 L12 22 M12 22 L6 16 M12 22 L18 16" stroke="#7C3AED" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span style="font-size:11px; color:var(--yoom); font-weight:700; margin-left:8px;">自動</span>
+        </div>
+        <div class="flow-step">
+          <div class="flow-node" style="border-color: #FBCFE8; border-left: 4px solid var(--accent);">
+            <div class="flow-auto-tag" style="background:var(--accent);">自動</div>
+            <div class="flow-node-title">③ 雇用契約書が本人のメールに自動送信される</div>
+            <div class="flow-node-sub">クラウドサイン経由で電子署名を依頼（オプション）</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 対応状況テーブル -->
+    <div class="reveal" style="margin-bottom:48px;">
+      <h3 style="font-size:17px; font-weight:900; margin-bottom:16px; padding-left:14px; border-left:4px solid var(--yoom);">各システムの対応状況</h3>
+      <div class="tbl-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>システム</th><th>Yoom連携</th><th>説明</th><th>注意点</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Yoomフォーム</strong></td>
+              <td><span class="badge-ok">✅ 対応</span></td>
+              <td>フォームへの入力をきっかけに、次の処理を自動で開始できます</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><strong>給与奉行クラウド</strong></td>
+              <td><span class="badge-chk">⚠️ 要確認</span></td>
+              <td>Yoomから従業員情報の登録・更新に対応しています</td>
+              <td>プランによってAPI連携できない場合あり</td>
+            </tr>
+            <tr>
+              <td><strong>クラウドサイン</strong></td>
+              <td><span class="badge-ok">✅ 対応</span></td>
+              <td>Yoomから契約書の送付フローを組み込めます</td>
+              <td>雇用契約書テンプレートの事前準備が必要</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 工数見積 -->
+    <div class="reveal">
+      <h3 style="font-size:17px; font-weight:900; margin-bottom:20px; padding-left:14px; border-left:4px solid var(--yoom);">工数見積</h3>
+      <p style="font-size:13px; color:var(--gray); margin-bottom:20px;">※ 1人日 ＝ 1人が1日（約8時間）かけて作業する量</p>
+      <div class="cost-table-wrap">
+        <div class="cost-card" style="grid-column: 1 / -1;">
+          <div class="cost-card-head h2">🔷 Yoom フルセットプラン（フォーム ＋ 給与奉行 ＋ クラウドサイン）</div>
+          <table>
+            <tr><td>ヒアリング・必要な入力項目の整理</td><td>1〜1.5人日</td></tr>
+            <tr><td>フォームの設計・作成</td><td>0.5〜1人日</td></tr>
+            <tr><td>給与奉行クラウドとの連携設定</td><td>1.5〜3人日</td></tr>
+            <tr><td>クラウドサインとの連携設定</td><td>1〜2人日</td></tr>
+            <tr><td>テスト・動作確認</td><td>1〜2人日</td></tr>
+            <tr><td>操作説明・引き渡し</td><td>0.5〜1人日</td></tr>
+            <tr><td>合計</td><td>5.5〜10.5人日</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================
+     懸念事項
+====================================== -->
+<section class="bg-white" id="concerns">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">risk & concerns</span>
+      <h2 class="section-title">懸念事項</h2>
+      <p class="section-desc">受注前に把握しておくべきリスクをまとめました</p>
+    </div>
+
+    <h3 style="font-size:15px; font-weight:900; margin-bottom:16px; color:var(--yoom);">📌 案件① SmartHR × KOT 連携</h3>
+    <div class="concern-grid reveal" style="margin-bottom:40px;">
+      <div class="concern-card high">
+        <div class="concern-level high">🔴 深刻度：高</div>
+        <div class="concern-title">KOT利用規約の確認が必要</div>
+        <div class="concern-text">GASでKOT管理画面を自動操作することが、KOTの利用規約上NGとなる場合があります。KOT側への確認が必要です。</div>
+      </div>
+      <div class="concern-card mid">
+        <div class="concern-level mid">🟡 深刻度：中</div>
+        <div class="concern-title">GASの処理時間制限（6分/回）</div>
+        <div class="concern-text">GASは1回の実行が6分まで。3,000人を一度に処理できないため、分割実行の設計が必要になります。</div>
+      </div>
+      <div class="concern-card mid">
+        <div class="concern-level mid">🟡 深刻度：中</div>
+        <div class="concern-title">KOT画面が変わると動かなくなる</div>
+        <div class="concern-text">KOTのシステムアップデートで画面の構造が変わると、GASが動かなくなる可能性があります。その都度修正対応が必要です。</div>
+      </div>
+      <div class="concern-card mid">
+        <div class="concern-level mid">🟡 深刻度：中</div>
+        <div class="concern-title">単価の元データはどこにある？</div>
+        <div class="concern-text">3,000人分の単価情報がSmartHR上に存在しているかどうか不明です。データの所在と形式の確認が必要です。</div>
+      </div>
+    </div>
+
+    <h3 style="font-size:15px; font-weight:900; margin-bottom:16px; color:var(--yoom);">📌 案件② Yoomフォーム → 給与奉行クラウド</h3>
+    <div class="concern-grid reveal" style="margin-bottom:40px;">
+      <div class="concern-card high">
+        <div class="concern-level high">🔴 深刻度：高</div>
+        <div class="concern-title">給与奉行クラウドのプランがAPI対応か</div>
+        <div class="concern-text">プランによってはYoomとの自動連携ができない場合があります。受注前に必ず確認が必要です。できなかった場合、方法が大きく変わります。</div>
+      </div>
+      <div class="concern-card mid">
+        <div class="concern-level mid">🟡 深刻度：中</div>
+        <div class="concern-title">登録できる項目が足りない可能性</div>
+        <div class="concern-text">給与計算に必要なすべての項目がYoom経由で登録できるかどうかは、実際に確認してみないとわかりません。</div>
+      </div>
+      <div class="concern-card mid">
+        <div class="concern-level mid">🟡 深刻度：中</div>
+        <div class="concern-title">雇用契約書テンプレートの準備</div>
+        <div class="concern-text">クラウドサインに雇用契約書の雛形が事前に登録されている必要があります。お客様が持っていない場合は別途作成が必要です。</div>
+      </div>
+    </div>
+
+    <h3 style="font-size:15px; font-weight:900; margin-bottom:16px; color:var(--yoom);">📌 両案件共通</h3>
+    <div class="concern-grid reveal">
+      <div class="concern-card mid">
+        <div class="concern-level mid">🟡 深刻度：中</div>
+        <div class="concern-title">担当者が変わったときの引き継ぎ</div>
+        <div class="concern-text">YoomやGASの設定管理を誰が担当するかを決めておかないと、担当者交代時に止まるリスクがあります。</div>
+      </div>
+      <div class="concern-card mid">
+        <div class="concern-level mid">🟡 深刻度：中</div>
+        <div class="concern-title">既存データの移行</div>
+        <div class="concern-text">3,000人分の既存データを新しい仕組みに移す過渡期の混乱リスクがあります。段階的な移行計画が必要です。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================
+     確認事項チェックリスト
+====================================== -->
+<section class="bg-yoom" id="checklist">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">check list</span>
+      <h2 class="section-title">確認事項チェックリスト</h2>
+      <p class="section-desc">受注前にこれらを確認してから、正式な対応可否をお伝えします</p>
+    </div>
+    <div class="check-grid reveal">
+      <div class="check-card">
+        <div class="check-card-title">🔵 案件①　SmartHR × KOT 連携</div>
+        <ul class="check-list">
+          <li>
+            <div class="ck"></div>
+            <div>お客様はSmartHRをすでに使っていますか？<span class="warn">⚠️ SmartHR Plusが使えるか変わります</span></div>
+          </li>
+          <li>
+            <div class="ck"></div>
+            <div>KOTで「人件費計算機能」は有効ですか？<span class="warn">⚠️ 単価のCSV登録に必要な機能です</span></div>
+          </li>
+          <li>
+            <div class="ck"></div>
+            <div>Yoomは誰が契約しますか？（お客様 / IT World）</div>
+          </li>
+          <li>
+            <div class="ck"></div>
+            <div>従業員単価は全員同じですか？それとも個人別ですか？</div>
+          </li>
+          <li>
+            <div class="ck"></div>
+            <div>KOTの利用規約でブラウザ自動操作はOKですか？<span class="warn">🔴 重要：KOT側への確認が必要です</span></div>
+          </li>
+        </ul>
+      </div>
+      <div class="check-card">
+        <div class="check-card-title">🔵 案件②　Yoomフォーム → 給与奉行クラウド</div>
+        <ul class="check-list">
+          <li>
+            <div class="ck"></div>
+            <div>給与奉行クラウドはどのプランですか？<span class="warn">🔴 プランによってAPI連携できない場合あり</span></div>
+          </li>
+          <li>
+            <div class="ck"></div>
+            <div>クラウドサインとの連携は必須ですか？後回しでもOKですか？</div>
+          </li>
+          <li>
+            <div class="ck"></div>
+            <div>入社フォームに必要な項目リストはありますか？</div>
+          </li>
+          <li>
+            <div class="ck"></div>
+            <div>クラウドサインに雇用契約書のテンプレートはありますか？</div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================
+     まとめ
+====================================== -->
+<section class="bg-white" id="summary">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">summary</span>
+      <h2 class="section-title">工数まとめ</h2>
+      <p class="section-desc">設計・構築・テスト・引き渡しまで行う場合の目安です</p>
+    </div>
+    <div class="summary-grid reveal">
+      <div class="summary-card">
+        <div class="summary-icon">🔷</div>
+        <div class="summary-label">案件① SmartHR Plus プラン</div>
+        <div class="summary-val">3.5<span class="summary-unit">〜</span>5.5</div>
+        <div class="summary-unit">人日</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon">🔶</div>
+        <div class="summary-label">案件① Yoom カスタマイズプラン</div>
+        <div class="summary-val">5.5<span class="summary-unit">〜</span>9</div>
+        <div class="summary-unit">人日</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon">🌀</div>
+        <div class="summary-label">案件② 入社手続き自動化</div>
+        <div class="summary-val">5.5<span class="summary-unit">〜</span>10.5</div>
+        <div class="summary-unit">人日</div>
+      </div>
+    </div>
+    <div class="note-box reveal">
+      💡 <strong>この報告書は初期調査段階のものです。</strong><br>
+      上記の「確認事項チェックリスト」の内容が明確になり次第、方針と正式な工数・見積書をご提示いたします。<br>
+      特に⭐ <strong>KOT利用規約の確認</strong>（案件①）と <strong>給与奉行クラウドのプラン確認</strong>（案件②）は、対応方法に大きく影響するため優先的にご確認いただけますと幸いです。
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="container">
+    <h2 class="cta-title">次のステップ</h2>
+    <p class="cta-sub">確認事項が揃い次第、正式な方針と見積書をご提示します</p>
+    <div class="cta-items">
+      <div class="cta-item"><span>Step 1</span>確認事項リストの内容をご確認</div>
+      <div class="cta-item"><span>Step 2</span>KOT・給与奉行クラウドの仕様を確認</div>
+      <div class="cta-item"><span>Step 3</span>正式な方針・見積書を提出</div>
+    </div>
+  </div>
+</section>
+
+<!-- フッター -->
+<footer class="footer">
+  <div class="footer-title">調査報告書 ｜ SmartHR × KOT 連携 / 入社手続き自動化</div>
+  <p>担当：岩城 弘（HiMaWaSa Sync）</p>
+  <p>作成日：2026年4月21日</p>
+  <p class="footer-copy">© 2026 HiMaWaSa Sync × IT World</p>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
